@@ -151,7 +151,6 @@ ClippingRectangle {
                 }
             }
         }
-        //I really gotta make a quickshell wifi serivce
         Text {
             id: net
             Layout.alignment: Qt.AlignVCenter

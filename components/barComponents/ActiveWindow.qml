@@ -44,7 +44,7 @@ ClippingRectangle {
             visible: active
             sourceComponent: Image {
                 anchors.centerIn: parent
-                sourceSize: Qt.size(activeWindowRec.fontSize * 0.7, activeWindowRec.fontSize * 0.7)
+                sourceSize: Qt.size(activeWindowRec.fontSize * 0.6, activeWindowRec.fontSize * 0.6)
                 source: activeWindowRec.getIcon()
             }
         }

@@ -50,27 +50,96 @@ ClippingRectangle {
                     }
                 }
             }
-            // something like this(never done wifi with qs nm lib before so yay)
-            // RowLayout {
-            //     anchors.fill: parent
-            //     anchors.margins: 10
-            //     ClippingRectangle {
-            //         id: toggle
-            //         radius: connectRec.butRadius
-            //         Layout.fillHeight: true
-            //         Layout.fillWidth: true
-            //     }
-            //     ColumnLayout {
-            //         Text {
-            //             text: "placeholder"
-            //             color: "white"
-            //         }
-            //         Text {
-            //             text: "placeholder"
-            //             color: "white"
-            //         }
-            //     }
-            // }
+            RowLayout {
+                anchors.fill: parent
+                anchors.margins: 10
+                spacing: 10
+                ClippingRectangle {
+                    id: toggleWifi
+                    radius: connectRec.butRadius
+                    Layout.preferredHeight: toggle.height
+                    Layout.preferredWidth: toggle.width
+                    color: Network.wifiEnabled || Network.hasEthernet ? Colors.color13 : "#55967373"
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 200
+                        }
+                    }
+                    MouseArea {
+                        id: wifToggle
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            if (!Network.hasEthernet)
+                                Network.toggleWifi();
+                        }
+                        cursorShape: Network.hasEthernet ? Qt.ArrowCursor : Qt.PointingHandCursor
+                    }
+                    Text {
+                        id: wifSymbol
+                        anchors.centerIn: parent
+                        text: Network.status
+                        color: Network.wifiEnabled || Network.hasEthernet ? Colors.background : Colors.color15
+                        font {
+                            pixelSize: connectRec.fontSize * 1.8
+                        }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 200
+                            }
+                        }
+                    }
+                }
+                Item {
+                    Layout.fillHeight: true
+                    Layout.fillWidth: true
+                    ColumnLayout {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width
+                        Text {
+                            id: netLabel
+                            text: Network.hasEthernet ? "Ethernet" : "Wi-Fi"
+                            color: wifArea.containsMouse ? Colors.color14 : Colors.color15
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 200
+                                }
+                            }
+                            font {
+                                pixelSize: connectRec.fontSize * 1.2
+                                weight: 500
+                            }
+                        }
+                        Text {
+                            text: {
+                                const linked = Network.hasWifi || Network.hasEthernet;
+                                if (linked) {
+                                    if (Network.portal)
+                                        return "Sign In";
+                                    if (Network.limited)
+                                        return "No Internet";
+                                    return "Connected";
+                                }
+                                if (Network.wifiEnabled)
+                                    return "On";
+                                return "Off";
+                            }
+                            color: Network.hasWifi || Network.hasEthernet ? Colors.color15 : "#976363"
+                            elide: Text.ElideRight
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: 200
+                                }
+                            }
+                            font {
+                                pixelSize: connectRec.fontSize
+                                weight: 400
+                            }
+                        }
+                    }
+                }
+            }
         }
         ClippingRectangle {
             id: blueRec

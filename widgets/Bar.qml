@@ -103,7 +103,9 @@ Scope {
                     barPinned: mainBar.isPinned
                     window: mainBar
                     anchors.centerIn: parent
-                    onClicked: mainBar.isPinned = !mainBar.isPinned
+                    onClicked: {
+                        mainBar.isPinned = !mainBar.isPinned;
+                    }
                 }
                 RightRow {
                     id: rightRow

@@ -18,6 +18,7 @@ RowLayout {
     property real barWidth
     property var window
     property bool stayOpen: quickPanel.isOpen
+    property real panelRadius: barRecHeight / 3
     SysStatus {
         id: status
         fontSize: rightRow.fontSize
@@ -41,6 +42,7 @@ RowLayout {
         implicitHeight: rightRow.barHeight * 14
         implicitWidth: rightRow.barWidth / 3.5
         fontSize: rightRow.fontSize
+        recRadius: rightRow.panelRadius
         anchor {
             window: rightRow.window
             rect.x: rightRow.barWidth - 10

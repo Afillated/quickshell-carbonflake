@@ -9,5 +9,6 @@ QtObject {
     readonly property string wifiStrength2: "󰤢"
     readonly property string wifiStrength3: "󰤥"
     readonly property string wifiStrength4: "󰤨"
+    readonly property string captivePortal: "󱞒"
+    readonly property string limitedConnection: "󰕑"
 }
-

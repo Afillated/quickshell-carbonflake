@@ -52,7 +52,7 @@ ClippingRectangle {
             Layout.alignment: Qt.AlignCenter
             sourceComponent: Image {
                 anchors.centerIn: parent
-                sourceSize: Qt.size(nowRec.fontSize * 0.7, nowRec.fontSize * 0.7)
+                sourceSize: Qt.size(nowRec.fontSize * 0.6, nowRec.fontSize * 0.6)
                 source: nowRec.getIcon()
             }
         }

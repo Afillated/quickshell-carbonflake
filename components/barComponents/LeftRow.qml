@@ -16,6 +16,7 @@ RowLayout {
     property real barWidth
     property var window
     property bool stayOpen: player.isOpen || notiCenter.isOpen
+    property real panelRadius: barRecHeight / 3
     ClockWidget {
         id: clock
         onClick: {
@@ -51,6 +52,7 @@ RowLayout {
         implicitHeight: leftRow.barHeight * 4.5
         implicitWidth: leftRow.barWidth / 3.5
         fontSize: leftRow.fontSize
+        recRadius: leftRow.panelRadius
         anchor {
             window: leftRow.window
             rect.x: 10
@@ -62,6 +64,7 @@ RowLayout {
         implicitHeight: leftRow.barHeight * 14
         implicitWidth: leftRow.barWidth / 3.5
         fontSize: leftRow.fontSize
+        recRadius: leftRow.panelRadius
         anchor {
             window: leftRow.window
             rect.x: 10

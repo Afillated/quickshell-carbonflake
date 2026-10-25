@@ -10,6 +10,7 @@ PopupWindow {
     color: "transparent"
     property bool isOpen: false
     property real fontSize
+    property real recRadius
     onIsOpenChanged: {
         if (isOpen === true) {
             visible = true;
@@ -54,7 +55,7 @@ PopupWindow {
             anchors.verticalCenter: parent.verticalCenter
             implicitHeight: parent.height
             implicitWidth: parent.width
-            radius: 10
+            radius: playerPanel.recRadius
             fontSize: playerPanel.fontSize
             x: playerPanel.isOpen ? 0 : -width
             Behavior on x {
