@@ -21,7 +21,7 @@ Singleton {
     readonly property var ethernetDevice: {
         const devModel = Networking.devices.values;
         for (let i = 0; i < devModel.length; i++) {
-            if (devModel[i].type === DeviceType.Wired && devModel[i].connected)
+            if (devModel[i].type === DeviceType.Wired && devModel[i].connected && devModel[i].network)
                 return devModel[i];
         }
         return null;
@@ -42,21 +42,23 @@ Singleton {
         }
         return null;
     }
-    readonly property var activeNetwork: ethernetNetwork ?? wifiNetwork
 
     readonly property var sortedNetworks: {
         if (!wifiDevice)
             return [];
+
         return [...wifiDevice.networks.values].filter(n => n.name !== "" && !n.connected).sort((a, b) => {
+            // This ensures all "known" (Saved) networks are grouped together at the top,
+            // and unknown (Available) networks are grouped below them.
             if (a.known !== b.known)
                 return a.known ? -1 : 1;
+
             const s = Math.round(b.signalStrength * 5) - Math.round(a.signalStrength * 5);
             if (s !== 0)
                 return s;
             return a.name.localeCompare(b.name);
         });
     }
-
     readonly property ScriptModel networkModel: ScriptModel {
         values: root.sortedNetworks
     }
@@ -104,11 +106,11 @@ Singleton {
         Quickshell.execDetached(["pkexec", "rfkill", "unblock", "wifi"]);
     }
 
-    function toggleScanning() {
-        if (wifiDevice)
-            wifiDevice.scannerEnabled = !wifiDevice.scannerEnabled;
+    function setScanning(enable) {
+        if (wifiDevice) {
+            wifiDevice.scannerEnabled = enable;
+        }
     }
-
     function openPortal() {
         Quickshell.execDetached(["xdg-open", "http://neverssl.com"]);
     }

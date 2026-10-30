@@ -58,6 +58,7 @@ PopupWindow {
                 mixerOut.state = "";
                 mixerIn.state = "";
                 blueMenu.state = "";
+                wifiMenu.state = "";
             }
         }
     }
@@ -115,6 +116,9 @@ PopupWindow {
                     Layout.fillHeight: true
                     onOpenBlue: {
                         blueMenu.state = "open";
+                    }
+                    onOpenWif: {
+                        wifiMenu.state = "open";
                     }
                 }
                 PowerWidget {
@@ -199,6 +203,49 @@ PopupWindow {
                 }
             }
 
+            WifiMenu {
+                id: wifiMenu
+                anchors {
+                    top: parent.top
+                    bottom: parent.bottom
+                    left: parent.right
+                    right: undefined
+                }
+                implicitWidth: parent.width
+                fontSize: quickPanel.fontSize
+                butRadius: quickRec.radius
+                opacity: 0
+                visible: opacity > 0
+                MouseArea {
+                    anchors.fill: parent
+                    z: -1
+                }
+                onClose: {
+                    state = "";
+                }
+                states: State {
+                    name: "open"
+                    AnchorChanges {
+                        target: wifiMenu
+                        anchors.right: parent.right
+                        anchors.left: parent.left
+                    }
+                    PropertyChanges {
+                        wifiMenu.opacity: 1
+                    }
+                }
+                transitions: Transition {
+                    AnchorAnimation {
+                        duration: 200
+                        easing.type: Easing.OutQuad
+                    }
+                    NumberAnimation {
+                        properties: "opacity"
+                        duration: 180
+                        easing.type: Easing.OutQuad
+                    }
+                }
+            }
             AppMixer {
                 id: mixerSource
                 anchors {

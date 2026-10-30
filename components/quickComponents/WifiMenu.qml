@@ -1,0 +1,223 @@
+pragma ComponentBehavior: Bound
+
+import Quickshell
+import Quickshell.Widgets
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+
+import qs.theme
+import qs.services
+import qs.components.quickComponents
+
+ClippingRectangle {
+    id: menuRec
+    color: Colors.background
+    signal close
+    property int fontSize
+    property string butRadius
+    onVisibleChanged: {
+        Network.setScanning(visible);
+    }
+    ColumnLayout {
+        id: layout
+        anchors.fill: parent
+        anchors.margins: 10
+        Label {
+            id: title
+            text: "Networks"
+            color: Colors.color15
+            font.pixelSize: menuRec.fontSize * 3
+            font.family: "Comfortaa"
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: menuRec.fontSize
+            Layout.bottomMargin: menuRec.fontSize
+        }
+        ClippingRectangle {
+            id: actionRec
+            color: "transparent"
+            radius: menuRec.butRadius
+            Layout.fillWidth: true
+            border {
+                color: Colors.color3
+                width: 2
+            }
+            implicitHeight: menuRec.fontSize * 3
+            Switch {
+                id: toggle
+                anchors {
+                    verticalCenter: parent.verticalCenter
+                    left: parent.left
+                    leftMargin: menuRec.fontSize * 0.6
+                }
+                checked: Network.wifiEnabled
+                onClicked: Network.toggleWifi()
+                indicator: Rectangle {
+                    implicitHeight: menuRec.fontSize * 1.6
+                    implicitWidth: height * 2
+                    x: toggle.leftPadding
+                    y: parent.height / 2 - height / 2
+                    radius: height / 3
+                    color: toggle.checked ? Colors.color13 : "#55967373"
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 200
+                        }
+                    }
+
+                    Rectangle {
+                        x: toggle.checked ? parent.width - width : 0
+                        Behavior on x {
+                            NumberAnimation {
+                                duration: 200
+                                easing.type: Easing.InOutQuad
+                            }
+                        }
+                        width: height
+                        height: menuRec.fontSize * 1.6
+                        radius: height / 3
+                        color: Colors.color15
+                    }
+                }
+            }
+        }
+        ClippingRectangle {
+            id: listRec
+            Layout.fillHeight: true
+            Layout.fillWidth: true
+            radius: menuRec.butRadius
+            color: "transparent"
+            border {
+                color: Colors.color3
+                width: 2
+            }
+            ListView {
+                id: list
+                model: Network.networkModel
+                anchors {
+                    fill: parent
+                    margins: 10
+                }
+                clip: true
+                spacing: 10
+                header: Item {
+                    width: list.width
+                    height: col.implicitHeight > 0 ? col.implicitHeight + list.spacing : 0
+                    ColumnLayout {
+                        id: col
+                        spacing: 10
+                        width: parent.width
+                        Text {
+                            id: header
+                            text: "Connected"
+                            color: Colors.color15
+                            Layout.bottomMargin: -parent.spacing / 2
+                            opacity: Network.hasWifi || Network.hasEthernet ? 1 : 0
+                            visible: opacity > 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 250
+                                    easing.type: Easing.InCirc
+                                }
+                            }
+                            font {
+                                pixelSize: menuRec.fontSize
+                                family: "Comfortaa"
+                                weight: 500
+                            }
+                        }
+                        ConnectedNetCard {
+                            opacity: Network.hasEthernet ? 1 : 0
+                            visible: opacity > 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 250
+                                    easing.type: Easing.InCirc
+                                }
+                            }
+                            Layout.fillWidth: true
+                            wired: true
+                            network: Network.ethernetNetwork
+                            fontSize: menuRec.fontSize
+                            radius: 10
+                        }
+                        ConnectedNetCard {
+                            opacity: Network.hasWifi ? 1 : 0
+                            visible: opacity > 0
+                            Behavior on opacity {
+                                NumberAnimation {
+                                    duration: 250
+                                    easing.type: Easing.InCirc
+                                }
+                            }
+                            Layout.fillWidth: true
+                            network: Network.wifiNetwork
+                            fontSize: menuRec.fontSize
+                            radius: 10
+                        }
+                    }
+                }
+                delegate: WifiCard {
+                    required property var modelData
+                    width: list.width
+                    fontSize: menuRec.fontSize
+                    radius: 10
+                    network: modelData
+                }
+                section.property: "modelData.known"
+                section.delegate: Text {
+                    required property string section
+                    text: section === "true" ? "Saved" : "Available"
+                    width: list.width
+                    height: menuRec.fontSize * 1.5
+                    color: Colors.color15
+                    font {
+                        pixelSize: menuRec.fontSize
+                        family: "Comfortaa"
+                        weight: 500
+                    }
+                }
+            }
+        }
+        Rectangle {
+            id: closeButton
+            color: close.containsMouse ? "#CC111111" : "transparent"
+            radius: height / 3
+            implicitHeight: text.height * 1.5
+            implicitWidth: parent.width / 1.5
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: layout.anchors.margins / 2
+            border {
+                color: "#222222"
+                width: 2
+            }
+            Behavior on color {
+                ColorAnimation {
+                    duration: 200
+                }
+            }
+            MouseArea {
+                id: close
+                cursorShape: Qt.PointingHandCursor
+                hoverEnabled: true
+                anchors.fill: parent
+                onClicked: menuRec.close()
+            }
+            Text {
+                id: text
+                text: "Close"
+                color: close.containsMouse ? Colors.color10 : Colors.foreground
+                anchors.centerIn: parent
+                Behavior on color {
+                    ColorAnimation {
+                        duration: 200
+                    }
+                }
+                font {
+                    weight: 500
+                    pixelSize: menuRec.fontSize * 1.5
+                }
+            }
+        }
+    }
+}
