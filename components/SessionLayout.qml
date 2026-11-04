@@ -79,7 +79,7 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             anchors.fill: parent
             onClicked: {
-                Quickshell.execDetached(["systemctl", "poweroff"]);
+                Quickshell.execDetached(["hyprshutdown", "-t", "Shutting down...", "--post-cmd", "systemctl poweroff"]);
                 sessionLayout.close();
             }
         }
@@ -104,7 +104,7 @@ RowLayout {
             }
         }
         Keys.onReturnPressed: {
-            Quickshell.execDetached(["systemctl", "poweroff"]);
+            Quickshell.execDetached(["hyprshutdown", "-t", "Shutting down...", "--post-cmd", "systemctl poweroff"]);
             sessionLayout.close();
         }
 
@@ -177,7 +177,7 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             anchors.fill: parent
             onClicked: {
-                Quickshell.execDetached(["systemctl", "reboot"]);
+                Quickshell.execDetached(["hyprshutdown", "-t", "Restarting...", "--post-cmd", "systemctl reboot"]);
                 sessionLayout.close();
             }
         }
@@ -207,7 +207,7 @@ RowLayout {
         KeyNavigation.right: logButton
         KeyNavigation.left: susButton
         Keys.onReturnPressed: {
-            Quickshell.execDetached(["systemctl", "reboot"]);
+            Quickshell.execDetached(["hyprshutdown", "-t", "Restarting...", "--post-cmd", "systemctl reboot"]);
             sessionLayout.close();
         }
     }
@@ -226,7 +226,7 @@ RowLayout {
             cursorShape: Qt.PointingHandCursor
             anchors.fill: parent
             onClicked: {
-                Quickshell.execDetached(["uwsm", "stop"]);
+                Quickshell.execDetached(["hyprshutdown"]);
                 sessionLayout.close();
             }
         }
@@ -254,7 +254,7 @@ RowLayout {
         Layout.fillWidth: true
         KeyNavigation.left: restartButton
         Keys.onReturnPressed: {
-            Quickshell.execDetached(["uwsm", "stop"]);
+            Quickshell.execDetached(["hyprshutdown"]);
             sessionLayout.close();
         }
     }

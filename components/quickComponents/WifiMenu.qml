@@ -100,6 +100,7 @@ ClippingRectangle {
                 }
                 clip: true
                 spacing: 10
+                boundsBehavior: Flickable.StopAtBounds
                 header: Item {
                     width: list.width
                     height: col.implicitHeight > 0 ? col.implicitHeight + list.spacing : 0
@@ -176,6 +177,85 @@ ClippingRectangle {
                         family: "Comfortaa"
                         weight: 500
                     }
+                }
+                add: Transition {
+                    ParallelAnimation {
+                        NumberAnimation {
+                            property: "opacity"
+                            from: 0
+                            to: 1
+                            duration: 200
+                            easing.type: Easing.OutCubic
+                        }
+                        NumberAnimation {
+                            property: "scale"
+                            from: 0.8
+                            to: 1
+                            duration: 250
+                            easing.type: Easing.OutBack
+                        }
+                    }
+                }
+
+                remove: Transition {
+                    ParallelAnimation {
+                        NumberAnimation {
+                            property: "opacity"
+                            to: 0
+                            duration: 150
+                            easing.type: Easing.InCubic
+                        }
+                        NumberAnimation {
+                            property: "scale"
+                            to: 0.8
+                            duration: 200
+                            easing.type: Easing.InCubic
+                        }
+                    }
+                }
+
+                displaced: Transition {
+                    NumberAnimation {
+                        properties: "x,y"
+                        duration: 200
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+            Text {
+                anchors.centerIn: parent
+                text: "No networks found"
+                visible: opacity > 0
+                opacity: list.count === 0 && Bluetooth.enabled ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.InCirc
+                    }
+                }
+                color: "#967373"
+                font {
+                    pixelSize: menuRec.fontSize
+                    family: "Comfortaa"
+                    weight: 500
+                }
+            }
+            Text {
+                anchors.centerIn: parent
+                text: "Turn on Wi-Fi to see networks"
+                visible: opacity > 0
+                opacity: !Network.wifiEnabled ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: 250
+                        easing.type: Easing.InCirc
+                    }
+                }
+                color: Colors.foreground
+                font {
+                    pixelSize: menuRec.fontSize
+                    family: "Comfortaa"
+                    weight: 500
                 }
             }
         }

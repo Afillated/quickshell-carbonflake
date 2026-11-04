@@ -155,6 +155,17 @@ PopupWindow {
         if (i < 0 || i >= results.count)
             return;
         const it = results.get(i);
+
+        if (it.provider === "desktopapplications") {
+            const id = it.identifier.replace(/\.desktop$/, "");
+            const entry = DesktopEntries.byId(id) ?? DesktopEntries.heuristicLookup(it.text);
+            if (entry) {
+                entry.execute();
+                closeAnim.start();
+                return;
+            }
+        }
+
         if (!it.action)
             return;
         bridge.write(JSON.stringify({

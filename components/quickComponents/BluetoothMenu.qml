@@ -162,6 +162,7 @@ ClippingRectangle {
                 model: Bluetooth.devices
                 spacing: 10
                 opacity: Bluetooth.enabled ? 1 : 0
+                boundsBehavior: Flickable.StopAtBounds
                 Behavior on opacity {
                     NumberAnimation {
                         duration: 250
