@@ -48,8 +48,6 @@ Singleton {
             return [];
 
         return [...wifiDevice.networks.values].filter(n => n.name !== "" && !n.connected).sort((a, b) => {
-            // This ensures all "known" (Saved) networks are grouped together at the top,
-            // and unknown (Available) networks are grouped below them.
             if (a.known !== b.known)
                 return a.known ? -1 : 1;
 
@@ -103,7 +101,7 @@ Singleton {
     }
 
     function forceEnable() {
-        Quickshell.execDetached(["pkexec", "rfkill", "unblock", "wifi"]);
+        Quickshell.execDetached(["rfkill", "unblock", "wifi"]);
     }
 
     function setScanning(enable) {

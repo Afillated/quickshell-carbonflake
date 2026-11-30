@@ -59,7 +59,7 @@ Singleton {
 
     function forceEnable() {
         if (Bluetooth.defaultAdapter) {
-            Quickshell.execDetached(["pkexec", "rfkill", "unblock", "bluetooth"]);
+            Quickshell.execDetached(["rfkill", "unblock", "bluetooth"]);
         }
     }
 }

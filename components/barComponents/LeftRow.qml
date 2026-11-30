@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
@@ -15,12 +17,13 @@ RowLayout {
     property real barHeight
     property real barWidth
     property var window
-    property bool stayOpen: player.isOpen || notiCenter.isOpen
+    property bool stayOpen: false
     property real panelRadius: barRecHeight / 3
     ClockWidget {
         id: clock
         onClick: {
-            notiCenter.isOpen = !notiCenter.isOpen;
+            notiLoader.activeAsync = true;
+            leftRow.stayOpen = true;
         }
         fontSize: parent.fontSize
         recHeight: leftRow.barRecHeight * 0.6
@@ -44,31 +47,54 @@ RowLayout {
         fontSize: parent.fontSize
         maxWidth: parent.barWidth / 8
         onClick: {
-            player.isOpen = !player.isOpen;
+            playerLoader.activeAsync = true;
+            leftRow.stayOpen = true;
         }
     }
-    PlayerPanel {
-        id: player
-        implicitHeight: leftRow.barHeight * 4.5
-        implicitWidth: leftRow.barWidth / 3.5
-        fontSize: leftRow.fontSize
-        recRadius: leftRow.panelRadius
-        anchor {
-            window: leftRow.window
-            rect.x: 10
-            rect.y: 0
+    LazyLoader {
+        id: playerLoader
+        active: false
+        PlayerPanel {
+            id: player
+            implicitHeight: leftRow.barHeight * 4.5
+            implicitWidth: leftRow.barWidth / 3.5
+            fontSize: leftRow.fontSize
+            recRadius: leftRow.panelRadius
+            anchor {
+                window: leftRow.window
+                rect.x: 10
+                rect.y: 0
+            }
+            Component.onCompleted: isOpen = true
+            onIsOpenChanged: {
+                if (!isOpen) {
+                    leftRow.stayOpen = false;
+                    playerLoader.active = false;
+                }
+            }
         }
     }
-    NotificationCenter {
-        id: notiCenter
-        implicitHeight: leftRow.barHeight * 14
-        implicitWidth: leftRow.barWidth / 3.5
-        fontSize: leftRow.fontSize
-        recRadius: leftRow.panelRadius
-        anchor {
-            window: leftRow.window
-            rect.x: 10
-            rect.y: 0
+    LazyLoader {
+        id: notiLoader
+        active: false
+        NotificationCenter {
+            id: notiCenter
+            implicitHeight: leftRow.barHeight * 14
+            implicitWidth: leftRow.barWidth / 3.5
+            fontSize: leftRow.fontSize
+            recRadius: leftRow.panelRadius
+            anchor {
+                window: leftRow.window
+                rect.x: 10
+                rect.y: 0
+            }
+            Component.onCompleted: isOpen = true
+            onIsOpenChanged: {
+                if (!isOpen) {
+                    leftRow.stayOpen = false;
+                    notiLoader.active = false;
+                }
+            }
         }
     }
 }

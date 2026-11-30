@@ -35,12 +35,12 @@ PopupWindow {
         }
     }
 
-    IpcHandler {
-        target: "launcher"
-        function open(): void {
-            launcher.isOpen = true;
-        }
-    }
+    // IpcHandler {
+    //     target: "launcher"
+    //     function open(): void {
+    //         launcher.isOpen = true;
+    //     }
+    // }
 
     Shortcut {
         sequence: "Escape"
@@ -240,7 +240,7 @@ PopupWindow {
         }
         Behavior on height {
             NumberAnimation {
-                duration: 130
+                duration: 220
                 easing.type: Easing.OutQuad
             }
         }

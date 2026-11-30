@@ -1,147 +1,134 @@
 pragma Singleton
+pragma ComponentBehavior: Bound
 
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 
 Singleton {
     id: root
-
     property string current: ""
-    property bool autoRotate: true
-    property bool ready: false
-    property bool daemonReady: false
+    property bool autoRotate: false
+    property string configuredPath: Quickshell.env("HOME") + "/Pictures/Wallpapers"
 
-    readonly property string defaultPath: Quickshell.env("HOME") + "/Pictures/Wallpapers"
-    property string configuredPath: defaultPath
-
-    property int intervalMinutes: 30
+    property int intervalMinutes: 60
     property string transition: "wipe"
-    property real transitionDuration: 1.5
-    property int transitionAngle: 30
+    property int transitionAngle: 29
     property int transitionFps: 60
 
-    property var wallpaperList: []
-    property bool pathIsFile: false
-    property int lastIndex: -1
+    readonly property alias model: folderModel
+    readonly property int count: folderModel.count
+    FolderListModel {
+        id: folderModel
+        folder: "file://" + root.configuredPath
+        nameFilters: ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif"]
+        showDirs: false
+        showDotAndDotDot: false
+        sortField: FolderListModel.Name
 
-    Component.onCompleted: {
-        console.log("[Wallpaper] Initializing Service...");
-        killAwww.running = true;
-    }
-
-    Process {
-        id: killAwww
-        command: ["pkill", "awww-daemon"]
-        onExited: startAwww.running = true
-    }
-
-    Process {
-        id: startAwww
-        command: ["awww-daemon"]
-    }
-
-    Timer {
-        id: daemonWaitTimer
-        interval: 1000
-        running: startAwww.running
-        repeat: false
-        onTriggered: {
-            console.log("[Wallpaper] Daemon should be ready now.");
-            root.daemonReady = true;
-            configView.reload();
+        onStatusChanged: {
+            if (status === FolderListModel.Ready && count > 0) {
+                console.log("[Wallpaper] Ready with " + count + " wallpapers.");
+                if (root.current === "" && configView.loadedOnce) {
+                    root.pickRandom();
+                }
+            }
         }
     }
 
-    readonly property FileView configFile: FileView {
+    property FileView configFile: FileView {
         id: configView
+        property bool loadedOnce: false
         path: Qt.resolvedUrl("../theme/wallSettings.json")
+
         onLoaded: {
             try {
                 const cfg = JSON.parse(text());
-                if (cfg.path !== undefined)
+                if (cfg.path)
                     root.configuredPath = cfg.path.replace(/^~/, Quickshell.env("HOME"));
-                if (cfg.intervalMinutes !== undefined)
+                if (cfg.autoRotate !== undefined)
+                    root.autoRotate = cfg.autoRotate;
+                if (cfg.intervalMinutes)
                     root.intervalMinutes = cfg.intervalMinutes;
-                if (cfg.transition !== undefined)
+                if (cfg.transition)
                     root.transition = cfg.transition;
-                if (cfg.transitionFps !== undefined)
+                if (cfg.transitionFps)
                     root.transitionFps = cfg.transitionFps;
-                if (cfg.transitionAngle !== undefined)
+                if (cfg.transitionAngle)
                     root.transitionAngle = cfg.transitionAngle;
+
+                if (cfg.current && cfg.current !== "") {
+                    root.current = cfg.current;
+                    root.applyToDaemonOnly(root.current);
+                }
             } catch (e) {
                 console.warn("[Wallpaper] JSON Error: " + e.message);
             }
-            root.initPath();
+            loadedOnce = true;
         }
-    }
 
-    function initPath() {
-        pathChecker.command = ["bash", "-c", `[ -f "${root.configuredPath}" ] && echo file || ([ -d "${root.configuredPath}" ] && echo dir || echo missing)`];
-        pathChecker.running = false;
-        pathChecker.running = true;
-    }
-
-    Process {
-        id: pathChecker
-        stdout: SplitParser {
-            onRead: data => {
-                if (data.trim() === "file") {
-                    root.pathIsFile = true;
-                    root.wallpaperList = [root.configuredPath];
-                    root.setWallpaper(root.configuredPath);
-                } else {
-                    root.pathIsFile = false;
-                    scanProcess.running = false;
-                    scanProcess.running = true;
-                }
+        onLoadFailed: error => {
+            console.log("[Wallpaper] No wallSettings.json found, creating default config...");
+            loadedOnce = true;
+            root.saveConfig();
+            if (folderModel.status === FolderListModel.Ready && folderModel.count > 0) {
+                root.pickRandom();
             }
         }
     }
 
-    Process {
-        id: scanProcess
-        command: ["bash", "-c", `find "${root.configuredPath}" -maxdepth 2 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) | sort`]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const files = text.trim().split("\n").filter(f => f.length > 0);
-                if (files.length > 0) {
-                    root.wallpaperList = files;
-                    root.ready = true;
-                    console.log("[Wallpaper] Scanned " + files.length + " images.");
-                    if (root.current === "")
-                        root.pickRandom();
-                }
-            }
-        }
+    function saveConfig() {
+        const data = {
+            path: root.configuredPath,
+            current: root.current,
+            autoRotate: root.autoRotate,
+            intervalMinutes: root.intervalMinutes,
+            transition: root.transition,
+            transitionFps: root.transitionFps,
+            transitionAngle: root.transitionAngle
+        };
+        configView.setText(JSON.stringify(data, null, 2));
     }
 
+    Component.onCompleted: {
+        ensureDaemon.running = true;
+    }
+
+    Process {
+        id: ensureDaemon
+        command: ["sh", "-c", "pgrep -x awww-daemon >/dev/null || awww-daemon"]
+    }
     function pickRandom() {
-        if (wallpaperList.length === 0)
+        if (folderModel.count === 0)
             return;
-        let idx = lastIndex;
-        if (wallpaperList.length > 1) {
-            while (idx === lastIndex)
-                idx = Math.floor(Math.random() * wallpaperList.length);
-        } else {
-            idx = 0;
+
+        let idx = Math.floor(Math.random() * folderModel.count);
+        let chosenPath = folderModel.get(idx, "filePath");
+
+        if (folderModel.count > 1 && chosenPath === root.current) {
+            idx = (idx + 1) % folderModel.count;
+            chosenPath = folderModel.get(idx, "filePath");
         }
-        lastIndex = idx;
-        setWallpaper(wallpaperList[idx]);
+
+        setWallpaper(chosenPath);
     }
 
-    function setWallpaper(path) {
-        if (!path)
+    function applyToDaemonOnly(path: string) {
+        awwwCmd.command = ["awww", "img", path, "--transition-type", root.transition, "--transition-fps", root.transitionFps.toString(), "--transition-step", root.transitionAngle.toString()];
+        awwwCmd.running = true;
+    }
+    function setWallpaper(path: string) {
+        if (!path || path === root.current)
             return;
-        console.log("[Wallpaper] Applying: " + path);
+
+        console.log("[Wallpaper] Changing to: " + path);
         root.current = path;
 
-        awwwCmd.command = ["awww", "img", path, "--transition-type", root.transition, "--transition-fps", root.transitionFps.toString(), "--transition-step", root.transitionAngle.toString()];
-        awwwCmd.running = false;
-        awwwCmd.running = true;
+        root.saveConfig();
+        applyToDaemonOnly(path);
 
         wallustCmd.command = ["wallust", "run", path];
-        wallustCmd.running = false;
         wallustCmd.running = true;
     }
 
@@ -154,7 +141,7 @@ Singleton {
 
     Timer {
         interval: root.intervalMinutes * 60 * 1000
-        running: root.autoRotate && !root.pathIsFile && root.wallpaperList.length > 1
+        running: root.autoRotate && folderModel.count > 1
         repeat: true
         onTriggered: root.pickRandom()
     }
@@ -164,8 +151,8 @@ Singleton {
         function next(): void {
             root.pickRandom();
         }
-        function reload(): void {
-            root.initPath();
+        function set(path: string): void {
+            root.setWallpaper(path);
         }
     }
 }

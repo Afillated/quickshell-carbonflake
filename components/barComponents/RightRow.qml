@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
@@ -17,14 +19,15 @@ RowLayout {
     property real barHeight
     property real barWidth
     property var window
-    property bool stayOpen: quickPanel.isOpen
+    property bool stayOpen: false
     property real panelRadius: barRecHeight / 3
     SysStatus {
         id: status
         fontSize: rightRow.fontSize
         implicitHeight: parent.barRecHeight * 0.6
         onClick: {
-            quickPanel.isOpen = !quickPanel.isOpen;
+            quickLoader.activeAsync = true;
+            rightRow.stayOpen = true;
         }
     }
     Seperator {
@@ -37,16 +40,27 @@ RowLayout {
         fontSize: rightRow.fontSize
         maxWidth: rightRow.barWidth / 8
     }
-    QuickPanel {
-        id: quickPanel
-        implicitHeight: rightRow.barHeight * 14
-        implicitWidth: rightRow.barWidth / 3.5
-        fontSize: rightRow.fontSize
-        recRadius: rightRow.panelRadius
-        anchor {
-            window: rightRow.window
-            rect.x: rightRow.barWidth - 10
-            rect.y: 0
+    LazyLoader {
+        id: quickLoader
+        active: false
+        QuickPanel {
+            id: quickPanel
+            implicitHeight: rightRow.barHeight * 14
+            implicitWidth: rightRow.barWidth / 3.5
+            fontSize: rightRow.fontSize
+            recRadius: rightRow.panelRadius
+            anchor {
+                window: rightRow.window
+                rect.x: rightRow.barWidth - 10
+                rect.y: 0
+            }
+            Component.onCompleted: isOpen = true
+            onIsOpenChanged: {
+                if (!isOpen) {
+                    quickLoader.active = false;
+                    rightRow.stayOpen = false;
+                }
+            }
         }
     }
 }

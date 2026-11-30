@@ -63,7 +63,6 @@ ClippingRectangle {
                     stepSize: 0.01
                     live: true
                     implicitHeight: audioRec.fontSize * 2
-                    implicitWidth: parent.width
                     background: ClippingRectangle {
                         radius: height / 3
                         color: "#55967373"
@@ -184,7 +183,6 @@ ClippingRectangle {
                     stepSize: 0.01
                     live: true
                     implicitHeight: audioRec.fontSize * 2
-                    implicitWidth: parent.width
                     background: ClippingRectangle {
                         radius: height / 3
                         color: "#55967373"
