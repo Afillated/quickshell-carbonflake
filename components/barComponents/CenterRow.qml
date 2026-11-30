@@ -79,7 +79,7 @@ RowLayout {
         WallPicker {
             id: wallpicker
             implicitHeight: centerRow.barHeight * 12
-            implicitWidth: centerRow.barWidth * 0.8
+            implicitWidth: centerRow.barHeight * 24
             recRadius: centerRow.barHeight / 3
             fontSize: centerRow.fontSize
 
@@ -90,7 +90,6 @@ RowLayout {
             }
             Component.onCompleted: {
                 isOpen = true;
-                console.log(wallpicker.width / wallpicker.height);
             }
             onIsOpenChanged: {
                 if (!isOpen)

@@ -231,7 +231,7 @@ RowLayout {
             }
         }
         border {
-            color: focus ? Colors.color3 : "#111111"
+            color: focus ? Colors.color4 : "#111111"
             width: 2
             Behavior on color {
                 ColorAnimation {

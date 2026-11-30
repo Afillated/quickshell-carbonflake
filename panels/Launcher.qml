@@ -35,12 +35,6 @@ PopupWindow {
         }
     }
 
-    // IpcHandler {
-    //     target: "launcher"
-    //     function open(): void {
-    //         launcher.isOpen = true;
-    //     }
-    // }
 
     Shortcut {
         sequence: "Escape"
